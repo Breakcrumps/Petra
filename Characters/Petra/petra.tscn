@@ -18,6 +18,8 @@
 [ext_resource type="AudioStream" uid="uid://cp8esyu6036oe" path="res://Characters/Petra/grunt-long-female-smartsound-fx-1-00-00.mp3" id="15_hbwno"]
 [ext_resource type="AudioStream" uid="uid://bossl5u6k3rop" path="res://Characters/Petra/lexieva-heavy-girl-breathing-149496.mp3" id="17_k0nmb"]
 [ext_resource type="Script" uid="uid://crfybrki8stvw" path="res://Characters/Petra/NegativeHealth.cs" id="18_0fien"]
+[ext_resource type="PackedScene" uid="uid://d0mm76v7b2fwf" path="res://Objects/Syringe/new_medical_syringe_rust.glb" id="18_jtx14"]
+[ext_resource type="Script" uid="uid://hmgso4wlluy8" path="res://Characters/Petra/Rope.cs" id="19_c8d66"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_e5gy7"]
 radius = 0.3
@@ -35,25 +37,125 @@ stream_1/weight = 0.98
 stream_2/stream = ExtResource("15_hbwno")
 stream_2/weight = 0.001
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_e2tg4"]
+radius = 0.1
+
 [sub_resource type="SphereShape3D" id="SphereShape3D_vmorc"]
 radius = 0.1
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_jqklc"]
 radius = 0.2
 
-[node name="Petra" type="CharacterBody3D" unique_id=96141022 node_paths=PackedStringArray("_camera", "_slideCast", "_hipsClimbCast", "_chestClimbCast", "Gun", "_gruntPlayer", "_deathRaycast", "_standingTorsoPoint", "_crouchingTorsoPoint", "HeadPoint")]
+[sub_resource type="CylinderMesh" id="CylinderMesh_jxjmh"]
+top_radius = 0.1
+bottom_radius = 0.1
+
+[sub_resource type="Animation" id="Animation_jtx14"]
+resource_name = "Heal"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("PetraCamera/Sketchfab_Scene:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1.0202656e-08, -0.18594992, -0.81672454), Vector3(8.059472e-09, -0.37631726, -0.6451622)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PetraCamera/Sketchfab_Scene:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.51843834, 0.23437358, -0.26250586)]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [20],
+"method": &"Heal"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_w5yrn"]
+resource_name = "Idle"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("PetraCamera/Sketchfab_Scene:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-6.642223e-09, -0.18594992, 0.5317112)]
+}
+
+[sub_resource type="Animation" id="Animation_dlfbf"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("PetraCamera/Sketchfab_Scene:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-6.642223e-09, -0.18594992, 0.5317112)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PetraCamera/Sketchfab_Scene:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rvybf"]
+_data = {
+&"Heal": SubResource("Animation_jtx14"),
+&"Idle": SubResource("Animation_w5yrn"),
+&"RESET": SubResource("Animation_dlfbf")
+}
+
+[node name="Petra" type="CharacterBody3D" unique_id=96141022 node_paths=PackedStringArray("_camera", "_slideCast", "_hipsClimbCast", "_chestClimbCast", "GunsWrapper", "_gruntPlayer", "_deathRaycast", "_standingTorsoMarker", "_crouchingTorsoMarker", "HeadPoint", "_hookCast", "_rope", "_healAnimPlayer")]
 collision_mask = 14
 script = ExtResource("1_dcfmr")
 _camera = NodePath("PetraCamera")
 _slideCast = NodePath("SlideCast")
 _hipsClimbCast = NodePath("HipsClimbCast")
 _chestClimbCast = NodePath("ChestClimbCast")
-Gun = NodePath("PetraCamera/GunsWrapper")
+GunsWrapper = NodePath("PetraCamera/GunsWrapper")
 _gruntPlayer = NodePath("PetraCamera/GruntPlayer")
 _deathRaycast = NodePath("DropToGround")
-_standingTorsoPoint = NodePath("TorsoPoint")
-_crouchingTorsoPoint = NodePath("TorsoCrouchPoint")
+_standingTorsoMarker = NodePath("TorsoPoint")
+_crouchingTorsoMarker = NodePath("TorsoCrouchPoint")
 HeadPoint = NodePath("PetraCamera/HeadPoint")
+_hookCast = NodePath("PetraCamera/HookCast")
+_rope = NodePath("Rope")
+_healAnimPlayer = NodePath("HealPlayer")
 _adrenaline = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=888296012]
@@ -174,6 +276,14 @@ parameters/looping = true
 script = ExtResource("18_0fien")
 _petra = NodePath("../..")
 
+[node name="HookCast" type="ShapeCast3D" parent="PetraCamera" unique_id=276679066]
+transform = Transform3D(1, 0, -1.2492163e-08, 0, 1, 0, 1.2492163e-08, 0, 1, 0, 0, 0)
+shape = SubResource("SphereShape3D_e2tg4")
+collision_mask = 4
+
+[node name="Sketchfab_Scene" parent="PetraCamera" unique_id=1643389149 instance=ExtResource("18_jtx14")]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 1, -6.642223e-09, -0.18594992, 0.5317112)
+
 [node name="LeanCast" type="ShapeCast3D" parent="." unique_id=1090508407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.609, 0)
 shape = SubResource("SphereShape3D_vmorc")
@@ -239,3 +349,11 @@ metadata/_custom_type_script = "uid://dgxdy58uy11go"
 [node name="DropToGround" type="RayCast3D" parent="." unique_id=1736049796]
 target_position = Vector3(0, -20, 0)
 collision_mask = 6
+
+[node name="Rope" type="MeshInstance3D" parent="." unique_id=945695649]
+transparency = 0.6
+mesh = SubResource("CylinderMesh_jxjmh")
+script = ExtResource("19_c8d66")
+
+[node name="HealPlayer" type="AnimationPlayer" parent="." unique_id=1003757846]
+libraries/ = SubResource("AnimationLibrary_rvybf")

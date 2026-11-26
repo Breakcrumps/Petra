@@ -1,4 +1,3 @@
-using System.Reflection.Metadata;
 using Godot;
 using Petra.Characters.Petra;
 using Petra.Characters.Petra.Components;
@@ -61,6 +60,8 @@ internal sealed partial class GunsWrapper : Node3D
   private float _runNeutralGunPosTimer;
   [Export] private float _runShootDelay = .25f;
   private float _runShootDelayTimer = -1f;
+
+  private bool _aiming;
 
   public override void _Ready()
   {
@@ -179,11 +180,13 @@ internal sealed partial class GunsWrapper : Node3D
     if (_curGunNode is null)
       return;
 
+    _aiming = Input.IsActionPressed("Aim") && !_petra.HandsBusyWithHook;
+
     _runNeutralGunPosTimer = Mathf.Max(_runNeutralGunPosTimer - (float)delta, 0f);
     if (_runShootDelayTimer > 0f)
       _runShootDelayTimer = Mathf.Max(_runShootDelayTimer - (float)delta, 0f);
     
-    if (_petra.CurrentState is PetraChar.PetraState.Sliding && _runNeutralGunPosTimer == 0f && !Input.IsActionPressed("Aim"))
+    if (_petra.CurrentState is PetraChar.PetraState.Sliding && _runNeutralGunPosTimer == 0f && !_aiming)
     {
       Position = Position.Lerp(to: _curGunNode.PetraGunData.SlidePos, weight: 10f * (float)delta);
       HandleFire((float)delta);
@@ -205,7 +208,7 @@ internal sealed partial class GunsWrapper : Node3D
 
     InAim = false;
 
-    if (Input.IsActionPressed("Aim"))
+    if (_aiming)
       HandleAimPos(delta);
     else
       HandlePos(delta);
@@ -376,7 +379,7 @@ internal sealed partial class GunsWrapper : Node3D
   {
     if (_petra.TimeMoving != 0f)
     {
-      float bobCoef = Input.IsActionPressed("Aim") ? .3f : 1f;
+      float bobCoef = _aiming ? .3f : 1f;
       _bobOffset.Pos.Y = bobCoef * -_curGunNode!.PetraGunData.BobAmp * Mathf.Abs(Mathf.Sin(_camera.BobFreq * _petra.TimeMoving));
       _bobOffset.Pos.X = bobCoef * -_curGunNode.PetraGunData.LeftRightAmp * Mathf.Abs(Mathf.PosMod(_petra.TimeMoving - Mathf.Pi / _camera.BobFreq,  2f * Mathf.Pi / _camera.BobFreq) - Mathf.Pi / _camera.BobFreq);
       _bobOffset.Rot.X = bobCoef * _curGunNode.PetraGunData.BobRotAmp * Mathf.Abs(Mathf.Sin(_camera.BobFreq * (_petra.TimeMoving + .01f * _camera.BobFreq)));
@@ -406,7 +409,7 @@ internal sealed partial class GunsWrapper : Node3D
 
   private void HandleFire(double delta)
   {
-    if (Input.IsActionPressed("Heap") && !Input.IsActionPressed("Aim") || _curGunNode!.CartridgesChambered == 0)
+    if (Input.IsActionPressed("Heap") && !_aiming || _curGunNode!.CartridgesChambered == 0)
     {
       HandleRecoil(delta);
       _runShootDelayTimer = -1f;
@@ -423,16 +426,15 @@ internal sealed partial class GunsWrapper : Node3D
     if (
       Input.IsActionJustPressed("Fire")
       && (
-        Input.IsActionPressed("Aim")
+        _aiming
         || !_gunRay.IsColliding()
       )
       && _delayTimer == 0f
+      && !_petra.HandsBusyWithHook
     )
     {
-      if (
-        _petra.CurrentState is PetraChar.PetraState.Running or PetraChar.PetraState.Sliding
-        && !Input.IsActionPressed("Aim")
-      )
+      if (_petra.CurrentState is PetraChar.PetraState.Running or PetraChar.PetraState.Sliding
+          && !_aiming)
       {
         if (_runShootDelayTimer < 0f && _runNeutralGunPosTimer == 0f)
           _runShootDelayTimer = _runShootDelay;
@@ -441,7 +443,9 @@ internal sealed partial class GunsWrapper : Node3D
         _runNeutralGunPosTimer = _runNeutralGunPosTime;
       }
       else
+      {
         Fire();
+      }
     }
     else
     {
@@ -486,10 +490,10 @@ internal sealed partial class GunsWrapper : Node3D
 
     _shotSoundPlayer.Play(_curGunNode.CartridgesInMag, _curGunNode.GunData.CartridgesInMag);
 
-    _recoilOffset.Pos = Input.IsActionPressed("Aim") ? _curGunNode.PetraGunData!.AimRecoilOffsetTarget.Pos : _curGunNode.PetraGunData!.RecoilOffsetTarget.Pos;
-    _recoilOffset.Rot = Input.IsActionPressed("Aim") ? _curGunNode.PetraGunData.AimRecoilOffsetTarget.Rot : _curGunNode.PetraGunData.RecoilOffsetTarget.Rot;
-    _recoilOffset.Pos.X = Input.IsActionPressed("Aim") ? (GD.Randf() - .5f) / 12f : (GD.Randf() - .5f) / 4f;
-    _recoilOffset.Rot.Y = Input.IsActionPressed("Aim") ? (GD.Randf() - .5f) / 12f : (GD.Randf() - .5f) / 4f;
+    _recoilOffset.Pos = _aiming ? _curGunNode.PetraGunData!.AimRecoilOffsetTarget.Pos : _curGunNode.PetraGunData!.RecoilOffsetTarget.Pos;
+    _recoilOffset.Rot = _aiming ? _curGunNode.PetraGunData.AimRecoilOffsetTarget.Rot : _curGunNode.PetraGunData.RecoilOffsetTarget.Rot;
+    _recoilOffset.Pos.X = _aiming ? (GD.Randf() - .5f) / 12f : (GD.Randf() - .5f) / 4f;
+    _recoilOffset.Rot.Y = _aiming ? (GD.Randf() - .5f) / 12f : (GD.Randf() - .5f) / 4f;
 
     if (_petra.CurrentState == PetraChar.PetraState.Crouching)
     {

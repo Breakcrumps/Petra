@@ -1,14 +1,9 @@
 # Pending
-- [ ] Destructables. REDACTED: WINDOWS BABY! Not enough tho.
-- [ ] Stamina and health.
-- [ ] Heap fire addon. Make the weapon tilt to hit the target in the distance dynamically.
 - [ ] Movement for NPC.
 - [ ] Ragdoll for NPC.
-- [ ] The grapple hook.
+- [ ] The grapple hook. EDIT: By default, draw the line in and out by mouse buttons, but have a shoot mode toggled or held.
 - [ ] Get animations in order.
 - [ ] NPCs lose balance when melee-d.
-- [ ] Adrenaline modifier: base tier: health regenerates in battle (speed and limit upon which it can heal are upgradable)
-and last tier give ability to withstand having negative health for ~5 seconds (accompanied by a pained sound effect)
 - [ ] UI: make health look like a heart, and stamina like lungs
 # Rejected
 - [-] Proper yaw calculation for shooting NPC. (Too hard - just rotated the bullet to hit the player)
@@ -16,6 +11,7 @@ and last tier give ability to withstand having negative health for ~5 seconds (a
 - [-] Realistic aiming. Fix my shit.
 - [-] Far Cry shooting?
 - [-] Make fog Color(0.0, 0.153, 0.0) outdoors.
+- [-] Heap fire addon. Make the weapon tilt to hit the target in the distance dynamically.
 # Kinda
 - [x] Fix decals.
 - [x] Randomize shot loudness. (Made pitch depend on rounds left in mag)
@@ -38,3 +34,7 @@ and last tier give ability to withstand having negative health for ~5 seconds (a
 - [x] Make crouching more logical to account for crouching mid-jump.
 - [x] Shoot while running.
 - [x] Shoot while sliding.
+- [x] Stamina and health.
+- [x] Adrenaline modifier: base tier: health regenerates in battle (speed and limit upon which it can heal are upgradable)
+and last tier give ability to withstand having negative health for ~5 seconds (accompanied by a pained sound effect)
+- [x] Destructables. REDACTED: WINDOWS BABY! Not enough tho.

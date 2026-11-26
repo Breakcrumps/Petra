@@ -54,6 +54,13 @@ size = Vector3(4, 0.8, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_oho3u"]
 size = Vector3(4, 0.8, 4)
 
+[sub_resource type="BoxMesh" id="BoxMesh_41ogg"]
+material = ExtResource("6_x033f")
+size = Vector3(30, 0.8, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_41ogg"]
+size = Vector3(30, 0.8, 30)
+
 [sub_resource type="Curve3D" id="Curve3D_ibmi3"]
 closed = true
 _data = {
@@ -128,6 +135,54 @@ mesh = SubResource("SphereMesh_x033f")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle3" unique_id=432606081]
 shape = SubResource("SphereShape3D_rdbpf")
 
+[node name="Obstacle8" type="StaticBody3D" parent="NavigationRegion3D" unique_id=171941430]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 5.838823, 7.980513, 7.568097)
+collision_layer = 4
+collision_mask = 7
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacle8" unique_id=2052232160]
+layers = 4
+mesh = SubResource("SphereMesh_x033f")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle8" unique_id=1042676751]
+shape = SubResource("SphereShape3D_rdbpf")
+
+[node name="Obstacle9" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1533479390]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -5.7351756, 7.980513, 12.856785)
+collision_layer = 4
+collision_mask = 7
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacle9" unique_id=343574150]
+layers = 4
+mesh = SubResource("SphereMesh_x033f")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle9" unique_id=1607020579]
+shape = SubResource("SphereShape3D_rdbpf")
+
+[node name="Obstacle10" type="StaticBody3D" parent="NavigationRegion3D" unique_id=82071203]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -14.138422, 7.980513, 16.53294)
+collision_layer = 4
+collision_mask = 7
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacle10" unique_id=611797045]
+layers = 4
+mesh = SubResource("SphereMesh_x033f")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle10" unique_id=2051064449]
+shape = SubResource("SphereShape3D_rdbpf")
+
+[node name="Obstacle11" type="StaticBody3D" parent="NavigationRegion3D" unique_id=466859240]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3.2544575, 7.980513, 16.53294)
+collision_layer = 4
+collision_mask = 7
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacle11" unique_id=1123783612]
+layers = 4
+mesh = SubResource("SphereMesh_x033f")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle11" unique_id=162946199]
+shape = SubResource("SphereShape3D_rdbpf")
+
 [node name="Obstacle4" type="StaticBody3D" parent="NavigationRegion3D" unique_id=192365847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44108045, 0.49999976, -3.3072999)
 collision_layer = 4
@@ -151,6 +206,18 @@ mesh = SubResource("BoxMesh_d3awe")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle5" unique_id=1735282644]
 shape = SubResource("BoxShape3D_oho3u")
+
+[node name="Obstacle7" type="StaticBody3D" parent="NavigationRegion3D" unique_id=268180884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.824732, 15.973119, 2.912)
+collision_layer = 4
+collision_mask = 7
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacle7" unique_id=1702621126]
+layers = 4
+mesh = SubResource("BoxMesh_41ogg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacle7" unique_id=627753470]
+shape = SubResource("BoxShape3D_41ogg")
 
 [node name="Glass" parent="NavigationRegion3D" unique_id=359522317 instance=ExtResource("8_41ogg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.795953, 0, 0)
@@ -215,6 +282,18 @@ omni_range = 4096.0
 
 [node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=227126361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8183246, 7.0271177, 3.227025)
+layers = 3
+light_energy = 10.0
+omni_range = 4096.0
+
+[node name="OmniLight3D3" type="OmniLight3D" parent="." unique_id=981665300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8183246, 21.719162, 3.227025)
+layers = 3
+light_energy = 10.0
+omni_range = 4096.0
+
+[node name="OmniLight3D4" type="OmniLight3D" parent="." unique_id=1517703562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.068705, 21.719162, 3.227025)
 layers = 3
 light_energy = 10.0
 omni_range = 4096.0

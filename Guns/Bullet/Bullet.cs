@@ -111,7 +111,7 @@ internal sealed partial class Bullet : Node3D
             Vector3 exitPosition = exitResult["position"].AsVector3();
             Vector3 exitNormal = exitResult["normal"].AsVector3();
             SpawnDecal(exitPosition, _decalScene, exitNormal, collider);
-            break; 
+            break;
           }
           
           exitExclude.Add(exitResult["rid"].AsRid());
