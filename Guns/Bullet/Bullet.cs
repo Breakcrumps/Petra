@@ -72,7 +72,7 @@ internal sealed partial class Bullet : Node3D
         SpawnDecal(hitPos, _decalScene, normal, collider);
 
       if (collider is IDamageable damageable)
-        damageable.TakeDamage(new Attack(damage: Damage));
+        damageable.TakeDamage(new Attack(Damage, impulse * 5f, hitPos));
 
       if (collider is RigidBody3D rigidBody)
       {
@@ -80,6 +80,12 @@ internal sealed partial class Bullet : Node3D
         float distToHitPoint = hitPoint.Length();
         float impulseMult = -7f * distToHitPoint * distToHitPoint + 1f;
         rigidBody.ApplyImpulse(impulseMult * impulse, hitPoint);
+      }
+
+      if (collider is PhysicalBone3D physBone)
+      {
+        Vector3 hitPoint = hitPos - physBone.GlobalPosition;
+        physBone.ApplyImpulse(impulse, hitPoint);
       }
 
       if (collider is IPenetrable penetrable)

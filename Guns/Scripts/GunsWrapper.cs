@@ -58,7 +58,7 @@ internal sealed partial class GunsWrapper : Node3D
 
   [Export] private float _runNeutralGunPosTime = .5f;
   private float _runNeutralGunPosTimer;
-  [Export] private float _runShootDelay = .25f;
+  [Export] private float _runShootDelay = .3f;
   private float _runShootDelayTimer = -1f;
 
   private bool _aiming;
@@ -190,6 +190,13 @@ internal sealed partial class GunsWrapper : Node3D
     {
       Position = Position.Lerp(to: _curGunNode.PetraGunData.SlidePos, weight: 10f * (float)delta);
       HandleFire((float)delta);
+      return;
+    }
+
+    if (_petra.HealPlayer.Playing)
+    {
+      Position = Position.Lerp(to: _curGunNode.PetraGunData.PutAwayPos, weight: 10f * (float)delta);
+      Rotation = Rotation.Lerp(to: _curGunNode.PetraGunData.PutAwayRot, weight: 10f * (float)delta);
       return;
     }
     
@@ -425,16 +432,15 @@ internal sealed partial class GunsWrapper : Node3D
     
     if (
       Input.IsActionJustPressed("Fire")
-      && (
-        _aiming
-        || !_gunRay.IsColliding()
-      )
+      && (_aiming || !_gunRay.IsColliding())
       && _delayTimer == 0f
       && !_petra.HandsBusyWithHook
     )
     {
-      if (_petra.CurrentState is PetraChar.PetraState.Running or PetraChar.PetraState.Sliding
-          && !_aiming)
+      if (
+        _petra.CurrentState is PetraChar.PetraState.Running or PetraChar.PetraState.Sliding
+        && !_aiming
+      )
       {
         if (_runShootDelayTimer < 0f && _runNeutralGunPosTimer == 0f)
           _runShootDelayTimer = _runShootDelay;

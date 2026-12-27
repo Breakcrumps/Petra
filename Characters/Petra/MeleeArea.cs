@@ -16,7 +16,11 @@ internal sealed partial class MeleeArea : Area3D
     BodyEntered += node =>
     {
       if (node is IDamageable damageable)
-        damageable.TakeDamage(new Attack(_meleeDamage));
+        damageable.TakeDamage(new Attack(
+          _meleeDamage,
+          (damageable.GlobalPosition - GlobalPosition).Normalized() * 10f,
+          damageable.GlobalPosition
+        ));
       if (node is IBreakable breakable)
         _ = breakable.GetBreaker().Break(_collisionShape.GlobalPosition, -_collisionShape.GlobalBasis.Z);
     };

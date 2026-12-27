@@ -29,6 +29,8 @@ internal sealed partial class PetraGunData : Resource
   [Export] internal Vector3 SlidePos = new(0f, -0.40388823f, -0.37313437f);
   [Export] internal Vector3 NearWallPos = new(0.4801528f, -0.08312583f, -0.20461178f);
   [Export] internal Vector3 NearWallRot = new(2.1665297f, 0f, 0f);
+  [Export] internal Vector3 PutAwayPos = new(0.4801528f, -.5f, -0.20461178f);
+  [Export] internal Vector3 PutAwayRot = new(-2.1665297f, 0f, 0f);
 
   [ExportGroup("Weapon Sway")]
   [Export] internal float LeanSpeed = 10f;

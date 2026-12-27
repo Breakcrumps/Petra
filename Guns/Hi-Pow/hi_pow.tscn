@@ -27,10 +27,10 @@ _shellEjectPivot = NodePath("ShellDir")
 GunData = ExtResource("3_eaetv")
 AnimPlayer = NodePath("AnimationPlayer")
 
-[node name="Armature" parent="." index="0" unique_id=1940532504]
+[node name="Armature" parent="." index="0" unique_id=1950938622]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
 
-[node name="Skeleton3D" parent="Armature" index="0" unique_id=350439762]
+[node name="Skeleton3D" parent="Armature" index="0" unique_id=1827715665]
 bones/0/position = Vector3(5.364511e-18, -0.07285614, 0.006153816)
 bones/0/rotation = Quaternion(-0.11892264, 1.1836332e-07, -1.4176681e-08, 0.99290353)
 bones/1/rotation = Quaternion(0.271535, -3.4419122e-07, -3.2369478e-08, 0.96242857)
@@ -38,7 +38,7 @@ bones/2/position = Vector3(9.1755945e-09, 0.2184562, -0.03848524)
 bones/3/position = Vector3(-1.9501185e-11, -0.0010078953, 8.1793405e-05)
 bones/4/rotation = Quaternion(0.78589344, -1.9154833e-13, 1.873714e-07, 0.61836195)
 
-[node name="ShellDir" parent="." index="1" unique_id=1500480643]
+[node name="ShellDir" parent="." index="1" unique_id=1663638133]
 transform = Transform3D(0.92928153, -0.36937225, 0, 0.36937225, 0.92928153, 0, 0, 0, 1, 0.006, 0.104, -0.034)
 
 [node name="BulletSpawner" type="Node3D" parent="." index="3" unique_id=1325192820]

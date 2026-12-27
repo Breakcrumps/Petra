@@ -15,6 +15,7 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
   private int _health;
   [Export] private float _reactionTime = .2f;
   
+  [Export] private CollisionShape3D _collision = null!;
   [Export] private AnimationPlayer _animPlayer = null!;
   [Export] private LookAtModifier3D _torsoLA = null!;
   [Export] private LookAtModifier3D _neckLA = null!;
@@ -23,6 +24,7 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
   [Export] private Skeleton3D _skeleton = null!;
   [Export] private EnemyGunNode _gun = null!;
   [Export] private AlertArea _alertArea = null!;
+  [Export] private EnemyBoneSim _ragdoll = null!;
 
   private float _shootTimer;
 
@@ -46,6 +48,9 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
 
   public override void _PhysicsProcess(double delta)
   {
+    if (_dead)
+      return;
+    
     switch (_lookAtMode)
     {
       case LookAtMode.HeadOnly:
@@ -122,7 +127,7 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
     {
       if (_health <= 0f)
       {
-        StopBattle();
+        Die(attack);
         _dead = true;
       }
       return;
@@ -152,5 +157,13 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
     _animPlayer.Play("Idle");
     _torsoLA.Active = false;
     _lookAtMode = LookAtMode.HeadOnly;
+  }
+
+  private void Die(Attack attack)
+  {
+    _ragdoll.StartRagdoll(attack);
+    _neckLA.Active = false;
+    _torsoLA.Active = false;
+    _collision.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
   }
 }

@@ -37,7 +37,7 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
   [Export] private Rope _rope = null!;
   private Vector3 _hookPos;
 
-  [Export] private AnimationPlayer _healAnimPlayer = null!;
+  [Export] internal HealPlayer HealPlayer = null!;
 
   [Export] private int _maxHealth = 100;
   internal int Health;
@@ -65,8 +65,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
 
   internal PetraState LastState;
 
-  internal bool HighClimb;
-
   internal Vector3[] LastTorsoPos = new Vector3[120];
   internal Vector3[] LastHeadPos = new Vector3[120];
 
@@ -81,23 +79,15 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
 
   [Export] private float _healStartTime = 1f;
   private float _healTimer;
-  [Export] private float _maxSecPerHeal = .5f, _minSecPerHeal = .05f;
+  [Export] private float _maxSecPerHeal = .5f, _minSecPerHeal = .25f;
   private float _timeHealing, _maxTimeHealing = 1.3f;
 
   [Export] private float _staminaHealStartTime = 1f;
   private float _staminaTimer;
   [Export] private float _staminaReplenishRate = 35f;
 
-  private Vector2 _mouseRelative;
-
   internal bool HandsBusyWithHook;
   private bool _justTransitionedToHook;
-
-  public override void _UnhandledInput(InputEvent @event)
-  {
-    if (@event is InputEventMouseMotion mouseMotion)
-      _mouseRelative = mouseMotion.Relative;
-  }
 
   public override void _EnterTree()
   {
@@ -121,8 +111,8 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     
     _justTransitionedToHook = false;
 
-    if (Input.IsActionJustPressed("Heal") && !_healAnimPlayer.IsPlaying())
-      _healAnimPlayer.Play("Heal");
+    if (Input.IsActionJustPressed("Heal") && !HealPlayer.Playing)
+      HealPlayer.PlayHeal();
     
     if (_adrenaline)
     {
@@ -147,8 +137,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
         Die();
         return;
       }
-      if (Health > 0)
-        _dying = false;
     }
     
     _chestClimbCast.TargetPosition = -_camera.Basis.Z with { Y = 0f };
@@ -227,8 +215,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       LastHeadPos[i] = LastHeadPos[i + 1];
     }
     LastHeadPos[^1] = _camera.GlobalPosition;
-
-    _mouseRelative = Vector2.Zero;
   }
 
   private void HandleMovement(float deltaF)
@@ -288,7 +274,7 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     else
       TimeMoving = 0f;
 
-    if (CurrentState is PetraState.Running)
+    if (CurrentState is PetraState.Running && IsOnFloor())
     {
       SetStamina(Mathf.Max(Stamina - _staminaSpendRate * deltaF, 0f));
       _staminaTimer = _staminaHealStartTime;
@@ -331,8 +317,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       newVelocity.Y = Velocity.Y - _gravity * deltaF;
     
     Velocity = newVelocity;
-    
-    MoveAndSlide();
 
     _slideTimer -= deltaF;
 
@@ -441,27 +425,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     SetHealth(Mathf.Max(Health - attack.Damage, 0));
     if (!_dying && !_gruntPlayer.Playing)
       _gruntPlayer.Play();
-    // if (Health <= 0)
-    // {
-    //   if (_adrenaline)
-    //   {
-    //     if (!_dying)
-    //     {
-    //       _adrenalineDeathTimer = _adrenalineDeathTime;
-    //       _dying = true;
-    //       AdrenalineDeath?.Invoke();
-    //     }
-    //   }
-    //   else
-    //   {
-    //     Die();
-    //   }
-    // }
-    // else
-    // {
-    //   _healTimer = _healStartTime;
-    //   _timeHealing = -_healStartTime;
-    // }
     if (!_dying)
     {
       if (!_gruntPlayer.Playing)
@@ -470,18 +433,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       _healTimer = _healStartTime;
       _timeHealing = -_healStartTime;
     }
-    else
-    {
-      if (_adrenaline)
-      {
-        _adrenalineDeathTimer = _adrenalineDeathTime;
-        AdrenalineDeath?.Invoke();
-      }
-      else
-      {
-        Die();
-      }
-    }
   }
 
   private void SetHealth(int health)
@@ -489,10 +440,24 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     Health = health;
     if (health <= 0)
     {
+      if (_adrenaline)
+      {
+        if (!_dying)
+        {
+          _adrenalineDeathTimer = _adrenalineDeathTime;
+          AdrenalineDeath?.Invoke();
+        }
+      }
+      else
+      {
+        Die();
+      }
       _dying = true;
     }
     else
     {
+      if (_dying)
+        AdrenalineDeathAverted?.Invoke();
       _dying = false;
     }
     HealthChanged?.Invoke(Health);
@@ -516,9 +481,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     _camera.Die();
   }
 
-  private void Heal(int health)
-  {
-    if (Health + health <= _maxHealth)
-      SetHealth(Health + health);
-  }
+  internal void Heal(int health)
+    => SetHealth(Mathf.Min(Health + health, _maxHealth));
 }

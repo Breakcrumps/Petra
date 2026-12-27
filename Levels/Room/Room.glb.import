@@ -17,6 +17,7 @@ nodes/root_type="StaticBody3D"
 nodes/root_name=""
 nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
 array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
@@ -43,22 +44,22 @@ _subresources={
 "materials": {
 "M_Floor": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Import/Models/Material/M_Floor.res",
+"use_external/fallback_path": "res://Levels/Room/M_Floor.res",
 "use_external/path": "uid://d2slv2nw8u647"
 },
 "M_Opaque": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Import/Models/Material/M_Opaque.res",
+"use_external/fallback_path": "res://Levels/Room/M_Opaque.res",
 "use_external/path": "uid://b2a3y7taaith7"
 },
 "M_Transparent": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Import/Models/Material/M_Transparent.res",
+"use_external/fallback_path": "res://Levels/Room/M_Transparent.res",
 "use_external/path": "uid://b10vfqv6w7juw"
 },
 "M_Walls": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Import/Models/Material/M_Walls.res",
+"use_external/fallback_path": "res://Levels/Room/M_Walls.res",
 "use_external/path": "uid://dg7lxxvo0gvow"
 }
 }

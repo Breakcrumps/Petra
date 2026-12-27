@@ -3,12 +3,12 @@
 [ext_resource type="Script" uid="uid://jmvdrsp67nbl" path="res://Types/PosAndRot.cs" id="1_8wqgh"]
 [ext_resource type="Script" uid="uid://cxrfkv8vo838a" path="res://Guns/Scripts/PetraGunData.cs" id="2_sxte0"]
 
-[sub_resource type="Resource" id="Resource_ys50k"]
+[sub_resource type="Resource" id="Resource_8wqgh"]
 script = ExtResource("1_8wqgh")
 Pos = Vector3(0, 0.05, 0.1)
 Rot = Vector3(0.03141593, 0, 0)
 
-[sub_resource type="Resource" id="Resource_e6jwp"]
+[sub_resource type="Resource" id="Resource_sxte0"]
 script = ExtResource("1_8wqgh")
 Pos = Vector3(0, 0.1, 0.3)
 Rot = Vector3(0.3926991, 0, 0)
