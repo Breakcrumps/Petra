@@ -19,6 +19,7 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
   [Export] private AnimationPlayer _animPlayer = null!;
   [Export] private LookAtModifier3D _torsoLA = null!;
   [Export] private LookAtModifier3D _neckLA = null!;
+  [Export] private EnemyFlinchModifier _flinchMod = null!;
   [Export] private Marker3D _neckTarget = null!;
   [Export] private Marker3D _torsoTarget = null!;
   [Export] private Skeleton3D _skeleton = null!;
@@ -123,16 +124,15 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
     if (_dead)
       return;
     _health -= attack.Damage;
-    if (_lookAtMode is LookAtMode.Aim)
+    if (_health <= 0f)
     {
-      if (_health <= 0f)
-      {
-        Die(attack);
-        _dead = true;
-      }
+      Die(attack);
+      _dead = true;
       return;
     }
-    InitBattle();
+    _flinchMod.TriggerFlinch(attack);
+    if (_lookAtMode is not LookAtMode.Aim)
+      InitBattle();
   }
 
   internal async void Alert()
@@ -161,9 +161,7 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
 
   private void Die(Attack attack)
   {
-    _ragdoll.StartRagdoll(attack);
-    _neckLA.Active = false;
-    _torsoLA.Active = false;
     _collision.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
+    _ragdoll.StartRagdoll(attack);
   }
 }

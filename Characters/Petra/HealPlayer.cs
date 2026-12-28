@@ -24,6 +24,7 @@ internal sealed partial class HealPlayer : Node
     _curInstance!.Freeze = false;
     _curInstance.ApplyCentralImpulse(2f * new Vector3(1f, 2f, -2f).Normalized());
     _curInstance.Reparent(GetTree().Root);
+    _curInstance.GetChild(0).GetChild(0).GetChild<MeshInstance3D>(0).Layers = 1;
     _curInstance = null;
     Playing = false;
   }

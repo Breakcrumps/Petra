@@ -9,7 +9,7 @@ internal sealed partial class BulletSpawner : Node3D
   [Export] private PackedScene _bulletScene = null!;
 
   internal int Damage = 100;
-  internal float BulletSpeed = 300f;
+  internal float BulletSpeed = 400f;
   internal PhysicsBody3D? Shooter;
 
   internal void Fire()

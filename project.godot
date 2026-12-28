@@ -17,9 +17,6 @@ config/icon="res://icon.svg"
 
 [display]
 
-window/size/viewport_width=1920
-window/size/viewport_height=1200
-window/size/mode=3
 window/stretch/mode="viewport"
 
 [dotnet]
@@ -586,6 +583,7 @@ Heal={
 3d_physics/layer_5="DynamicObjects"
 3d_physics/layer_6="Shells"
 3d_physics/layer_7="Ragdoll"
+3d_physics/layer_8="EnemyHurtboxes"
 
 [physics]
 

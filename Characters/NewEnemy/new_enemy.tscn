@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://bpa1ue70liigu" path="res://Characters/NewEnemy/NewEnemy.glb" id="1_ocw4i"]
 [ext_resource type="Script" uid="uid://dhr4lp88h16lm" path="res://Characters/NewEnemy/NewEnemy.cs" id="2_1pgr2"]
 [ext_resource type="Script" uid="uid://b6rqr16swak2d" path="res://Characters/NewEnemy/NewEnemyAnimPlayer.cs" id="3_mrahi"]
+[ext_resource type="Script" uid="uid://c3bt3aktdg0gg" path="res://Characters/NewEnemy/EnemySkeleton.cs" id="3_myiv5"]
+[ext_resource type="Script" uid="uid://cj8cgllce8yt8" path="res://Characters/NewEnemy/EnemyFlinchModifier.cs" id="3_qx8aj"]
 [ext_resource type="PackedScene" uid="uid://cnkikshw6uwnv" path="res://Guns/Hi-Pow/hi_pow.tscn" id="3_u2x8w"]
 [ext_resource type="Script" uid="uid://xgdv64bn2qyd" path="res://Characters/NewEnemy/EnemyBoneSim.cs" id="3_ykfqb"]
 [ext_resource type="Script" uid="uid://3th44eg70slx" path="res://Characters/NewEnemy/AlertArea.cs" id="6_020a7"]
@@ -21,7 +23,7 @@ radius = 0.056640625
 height = 0.4452787
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_myiv5"]
-radius = 0.013816866
+radius = 0.03564453
 height = 0.13816866
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lb84e"]
@@ -33,7 +35,7 @@ radius = 0.05126953
 height = 0.44527802
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kfjfv"]
-radius = 0.013816863
+radius = 0.036621094
 height = 0.13816863
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npscq"]
@@ -95,14 +97,15 @@ height = 1.8
 [sub_resource type="SphereShape3D" id="SphereShape3D_e2tg4"]
 radius = 9.069306
 
-[node name="NewEnemy" unique_id=2025506698 node_paths=PackedStringArray("_collision", "_animPlayer", "_torsoLA", "_neckLA", "_neckTarget", "_torsoTarget", "_skeleton", "_gun", "_alertArea", "_ragdoll") instance=ExtResource("1_ocw4i")]
+[node name="NewEnemy" unique_id=2025506698 node_paths=PackedStringArray("_collision", "_animPlayer", "_torsoLA", "_neckLA", "_flinchMod", "_neckTarget", "_torsoTarget", "_skeleton", "_gun", "_alertArea", "_ragdoll") instance=ExtResource("1_ocw4i")]
 collision_layer = 2
-collision_mask = 31
+collision_mask = 23
 script = ExtResource("2_1pgr2")
 _collision = NodePath("CollisionShape3D")
 _animPlayer = NodePath("AnimationPlayer")
 _torsoLA = NodePath("Armature/Skeleton3D/TorsoLA")
 _neckLA = NodePath("Armature/Skeleton3D/NeckLA")
+_flinchMod = NodePath("Armature/Skeleton3D/EnemyFlinchModifier")
 _neckTarget = NodePath("NeckTarget")
 _torsoTarget = NodePath("TorsoTarget")
 _skeleton = NodePath("Armature/Skeleton3D")
@@ -113,31 +116,54 @@ _ragdoll = NodePath("Armature/Skeleton3D/PhysicalBoneSimulator3D")
 [node name="Armature" parent="." index="0" unique_id=658233009]
 transform = Transform3D(-1, -1.509958e-07, 6.600236e-15, 0, -4.371139e-08, -1, 1.509958e-07, -1, 4.371139e-08, 0, 0, 0)
 
-[node name="TorsoLA" type="LookAtModifier3D" parent="Armature/Skeleton3D" parent_id_path=PackedInt32Array(1943745003) index="2" unique_id=1820985732]
+[node name="Skeleton3D" parent="Armature" index="0" unique_id=1943745003]
+script = ExtResource("3_myiv5")
+
+[node name="TorsoLA" type="LookAtModifier3D" parent="Armature/Skeleton3D" index="2" unique_id=1820985732]
 target_node = NodePath("../../../TorsoTarget")
 bone_name = "mixamorig_Spine1"
 bone = 10
 
-[node name="NeckLA" type="LookAtModifier3D" parent="Armature/Skeleton3D" parent_id_path=PackedInt32Array(1943745003) index="3" unique_id=1817749384]
+[node name="NeckLA" type="LookAtModifier3D" parent="Armature/Skeleton3D" index="3" unique_id=1817749384]
 target_node = NodePath("../../../NeckTarget")
 bone_name = "mixamorig_Neck"
 bone = 36
 
-[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Armature/Skeleton3D" parent_id_path=PackedInt32Array(1943745003) index="4" unique_id=1665940504]
+[node name="EnemyFlinchModifier" type="SkeletonModifier3D" parent="Armature/Skeleton3D" index="4" unique_id=872541437]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("3_qx8aj")
+metadata/_custom_type_script = "uid://cj8cgllce8yt8"
+
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Armature/Skeleton3D" index="5" unique_id=1665940504]
 bone_name = "mixamorig_GunHold"
 bone_idx = 43
 
 [node name="Marker3D" type="Marker3D" parent="Armature/Skeleton3D/BoneAttachment3D" index="0" unique_id=2026544718]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="PhysicalBoneSimulator3D" type="PhysicalBoneSimulator3D" parent="Armature/Skeleton3D" parent_id_path=PackedInt32Array(1943745003) index="5" unique_id=1246759868]
+[node name="PhysicalBoneSimulator3D" type="PhysicalBoneSimulator3D" parent="Armature/Skeleton3D" index="6" unique_id=1246759868]
 script = ExtResource("3_ykfqb")
 
 [node name="Physical Bone mixamorig_Hips" type="PhysicalBone3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D" index="0" unique_id=1988055540]
-transform = Transform3D(0.18128636, 0.6195237, -0.7637576, 0.98334825, -0.10415958, 0.14891939, 0.012706431, -0.7780367, -0.6280903, 0.043061078, 0.0075695436, -1.0092858)
+transform = Transform3D(0.18128636, 0.6195237, -0.7637576, 0.98334825, -0.10415958, 0.14891939, 0.012706431, -0.7780367, -0.6280903, 0.043427303, 0.0075695426, -1.0092858)
 joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00039075455, -0.0014725574, 0.055093437)
-body_offset = Transform3D(0.18128636, 0.6195241, -0.7637573, -4.2142347e-06, 0.77662617, 0.6299618, 0.9834304, -0.114200264, 0.14079435, 0.043061137, -0.033563137, -0.0075407317)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00045714667, -0.0016994444, 0.055373143)
+body_offset = Transform3D(0.18128636, 0.6195241, -0.7637573, -4.2142347e-06, 0.77662617, 0.6299618, 0.9834304, -0.114200264, 0.14079435, 0.043427363, -0.033563137, -0.007540732)
 mass = 15.0
 bone_name = "mixamorig_Hips"
 joint_constraints/x/linear_limit_enabled = true
@@ -217,10 +243,10 @@ transform = Transform3D(0.9617249, 0.07218831, -0.26432374, -0.22181502, 0.77144
 shape = SubResource("CapsuleShape3D_f506c")
 
 [node name="Physical Bone mixamorig_LeftUpLeg" type="PhysicalBone3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D" index="1" unique_id=2018933272]
-transform = Transform3D(-1, -1.7725418e-07, 5.5459587e-08, -1.7768241e-07, 0.9999695, -0.007819536, -5.4071847e-08, -0.007819537, -0.9999694, 0.08207784, 0.001703697, -0.7533815)
+transform = Transform3D(-1, -1.7725418e-07, 5.5459587e-08, -1.7768241e-07, 0.9999695, -0.007819536, -5.4071847e-08, -0.007819537, -0.9999694, 0.08207784, 0.0017872863, -0.7533815)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2035392e-09, -0.0004212502, 0.22186033)
-body_offset = Transform3D(0.9999998, -6.039613e-14, -1.9142865e-08, -1.9142913e-08, -1.8626451e-09, -1.0000001, -1.7763568e-15, 1.0000001, -8.381903e-09, 7.450581e-09, 0.22186035, 0.0004212521)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2035277e-09, -0.0005048373, 0.22186093)
+body_offset = Transform3D(0.9999998, -6.039613e-14, -1.9142865e-08, -1.9142913e-08, -1.8626451e-09, -1.0000001, -1.7763568e-15, 1.0000001, -8.381903e-09, 7.450581e-09, 0.22186095, 0.00050483923)
 mass = 7.0
 bone_name = "mixamorig_LeftUpLeg"
 joint_constraints/bias = 0.3
@@ -318,7 +344,7 @@ joint_constraints/damping = 1.0
 joint_constraints/impulse_clamp = 0.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone mixamorig_LeftFoot" index="0" unique_id=880612619]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+transform = Transform3D(1, -3.5527137e-15, 1.6955326e-12, 4.7073456e-14, 0, 1, 6.039613e-14, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_myiv5")
 
 [node name="Physical Bone mixamorig_RightUpLeg" type="PhysicalBone3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D" index="4" unique_id=1767143574]
@@ -337,10 +363,10 @@ transform = Transform3D(1, -5.2735594e-14, 0, 0, 0, 1, -4.9960036e-16, -1, 0, 7.
 shape = SubResource("CapsuleShape3D_lb84e")
 
 [node name="Physical Bone mixamorig_RightLeg" type="PhysicalBone3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D" index="5" unique_id=139149001]
-transform = Transform3D(-1, 1.8779929e-09, -2.565685e-08, 1.1991119e-10, 0.9976613, 0.068351276, 2.5725209e-08, 0.068351276, -0.99766135, -0.086105675, -0.012210612, -0.30941224)
+transform = Transform3D(-1, 1.8779929e-09, -2.565685e-08, 1.1991119e-10, 0.9976613, 0.068351276, 2.5725209e-08, 0.068351276, -0.99766135, -0.086838126, -0.012210613, -0.30941224)
 joint_type = 1
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.004027741, -3.1489073e-08, 0.22263904)
-body_offset = Transform3D(0.99999976, 3.5100811e-12, 4.2394994e-09, 4.239432e-09, 1.4901161e-08, -0.99999964, -3.4674486e-12, 1.0000001, 7.4505806e-08, 0.004027739, 0.22263896, 1.4901161e-08)
+joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0047601927, -3.1489076e-08, 0.22263904)
+body_offset = Transform3D(0.99999976, 3.5100811e-12, 4.2394994e-09, 4.239432e-09, 1.4901161e-08, -0.99999964, -3.4674486e-12, 1.0000001, 7.4505806e-08, 0.004760191, 0.22263896, 1.4901161e-08)
 mass = 3.0
 bone_name = "mixamorig_RightLeg"
 joint_constraints/bias = 0.3
@@ -363,7 +389,7 @@ joint_constraints/damping = 1.0
 joint_constraints/impulse_clamp = 0.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone mixamorig_RightFoot" index="0" unique_id=910273026]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+transform = Transform3D(1, 5.1159077e-13, -3.5527137e-15, 1.7763568e-14, 0, 1, 1.7763568e-14, -1, 0, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_kfjfv")
 
 [node name="Physical Bone mixamorig_Spine" type="PhysicalBone3D" parent="Armature/Skeleton3D/PhysicalBoneSimulator3D" index="7" unique_id=1578310811]
@@ -571,7 +597,7 @@ script = ExtResource("3_mrahi")
 _gun = NodePath("../Hi-Pow")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="2" unique_id=1014489792]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91074204, 0)
 shape = SubResource("CapsuleShape3D_u4j2d")
 
 [node name="TorsoTarget" type="Marker3D" parent="." index="3" unique_id=391088521]

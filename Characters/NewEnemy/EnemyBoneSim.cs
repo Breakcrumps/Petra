@@ -19,7 +19,7 @@ internal sealed partial class EnemyBoneSim : PhysicalBoneSimulator3D
                 continue;
 
             physBone.CollisionLayer = 64;
-            physBone.CollisionMask = 23;
+            physBone.CollisionMask = 21;
             physBone.JointType = PhysicalBone3D.JointTypeEnum.Type6Dof;
 
             string name = child.Name.ToString();
@@ -62,9 +62,7 @@ internal sealed partial class EnemyBoneSim : PhysicalBoneSimulator3D
     }
 
     internal void StartRagdoll(Attack attack)
-    {
-        // BendKnees();
-        Active = true;
+    {        
         PhysicalBonesStartSimulation();
         PhysicalBone3D? closestBone = GetClosestBone(attack.Position);
         if (closestBone is not null)
@@ -72,6 +70,8 @@ internal sealed partial class EnemyBoneSim : PhysicalBoneSimulator3D
             Vector3 localHitOffset = attack.Position - closestBone.GlobalPosition;
             closestBone.ApplyImpulse(attack.Impulse, localHitOffset);
         }
+        Influence = 0f;
+        CreateTween().TweenProperty(this, SkeletonModifier3D.PropertyName.Influence.ToString(), 1f, .5);
     }
 
     private PhysicalBone3D? GetClosestBone(Vector3 hitPosition)
@@ -93,17 +93,5 @@ internal sealed partial class EnemyBoneSim : PhysicalBoneSimulator3D
         }
 
         return closest;
-    }
-
-    private void BendKnees()
-    {
-        Quaternion kneeBend = Quaternion.FromEuler(new Vector3(Mathf.DegToRad(_kneeBendDegrees), 0f, 0f));
-
-        for (int i = 0; i < _skeletonParent.GetBoneCount(); i++)
-        {
-            string boneName = _skeletonParent.GetBoneName(i);
-            if (boneName.Contains("Leg") && !boneName.Contains("Up"))
-                _skeletonParent.SetBonePoseRotation(i, _skeletonParent.GetBonePoseRotation(i) * kneeBend);
-        }
     }
 }

@@ -18,12 +18,10 @@ internal sealed partial class Bullet : Node3D
   internal int Damage;
   internal float Speed;
 
-  private float _mass = .0075f;
+  private float _mass = .0095f;
 
   public override void _Ready()
-  {
-    _mesh1.Layers = _mesh2.Layers = 0;
-  }
+    => _mesh1.Layers = _mesh2.Layers = 0;
 
   public override void _PhysicsProcess(double delta)
   {
@@ -64,7 +62,7 @@ internal sealed partial class Bullet : Node3D
       Node collider = (Node)(GodotObject)result["collider"];
       Rid hitRid = result["rid"].AsRid();
 
-      Vector3 impulse = -Speed * _mass * Basis.Z;
+      Vector3 impulse = -Speed * _mass * GlobalBasis.Z;
 
       if (collider is IBreakable breakable)
         _ = breakable.GetBreaker().Break(hitPos, impulse);
@@ -72,7 +70,7 @@ internal sealed partial class Bullet : Node3D
         SpawnDecal(hitPos, _decalScene, normal, collider);
 
       if (collider is IDamageable damageable)
-        damageable.TakeDamage(new Attack(Damage, impulse * 5f, hitPos));
+        damageable.TakeDamage(new Attack(Attack.AttackType.Bullet, Damage, impulse, hitPos));
 
       if (collider is RigidBody3D rigidBody)
       {
