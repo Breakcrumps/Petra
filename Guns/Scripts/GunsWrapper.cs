@@ -22,7 +22,7 @@ internal sealed partial class GunsWrapper : Node3D
   private PetraGunNode? _curGunNode;
 
   [Export] private BulletSpawner _bulletSpawner = null!;
-  [Export] private CollisionShape3D _meleeCollision = null!;
+  [Export] private MeleeArea _meleeArea = null!;
   [Export] private GunshotPlayer _shotSoundPlayer = null!;
   [Export] private AudioStreamPlayer3D _slideForwardSoundPlayer = null!;
   private float _delayTimer;
@@ -65,7 +65,7 @@ internal sealed partial class GunsWrapper : Node3D
 
   public override void _Ready()
   {
-    _bulletSpawner.Shooter = _petra;
+    _bulletSpawner.GenerateExcludeRids();
     
     PackedScene?[] gunScenes = [_gunScene1, _gunScene2, _gunScene3, _gunScene4];
 
@@ -77,6 +77,8 @@ internal sealed partial class GunsWrapper : Node3D
         _gunNodes[i]!.Chamber();
         _gunNodes[i]!.RefillAmmo();
         _gunNodes[i]!.SlideForwardAudioPlayer = _slideForwardSoundPlayer;
+
+        _gunNodes[i]!.AnimPlayer.AnimationFinished += HandleMeleeAnimFinish;
       }
     }
 
@@ -130,7 +132,13 @@ internal sealed partial class GunsWrapper : Node3D
     _muzzleFlashSprite.Scale *= .25f;
   }
 
-  private void CreateLocalMuzzleFlash(int idx, Vector3 offset)
+    private void HandleMeleeAnimFinish(StringName animName)
+    {
+      if (animName == "Melee")
+        _meleeArea.HitThisAnim = false;
+    }
+
+    private void CreateLocalMuzzleFlash(int idx, Vector3 offset)
   {
     _bulletSpawner.AddChild(_localMuzzleFlashes[idx] = new());
     _localMuzzleFlashes[idx].LightEnergy = 0f;
@@ -464,7 +472,7 @@ internal sealed partial class GunsWrapper : Node3D
   {
     if (_curGunNode!.AnimPlayer.CurrentAnimation == "Melee")
     {
-      _meleeCollision.Disabled = !_curGunNode.MeleeDamaging;
+      _meleeArea.CollisionShape.Disabled = _meleeArea.HitThisAnim || !_curGunNode.MeleeDamaging;
       return true;
     }
     else if (Input.IsActionJustPressed("Melee"))
@@ -474,7 +482,7 @@ internal sealed partial class GunsWrapper : Node3D
     }
     else
     {
-      _meleeCollision.Disabled = true;
+      _meleeArea.CollisionShape.Disabled = true;
       return false;
     }
   }

@@ -1,9 +1,11 @@
 using System;
 using Godot;
+using Godot.Collections;
 using Petra.Characters.Petra.Components;
 using Petra.Objects.Guns.Scripts;
 using Petra.Static;
 using Petra.Types;
+using VerletRope4.Physics;
 
 namespace Petra.Characters.Petra;
 
@@ -33,9 +35,14 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
   [Export] private Marker3D _crouchingTorsoMarker = null!;
   [Export] internal Marker3D HeadPoint = null!;
 
-  [Export] private ShapeCast3D _hookCast = null!;
-  [Export] private Rope _rope = null!;
-  private Vector3 _hookPos;
+  [Export] private Marker3D _hookTarget = null!;
+  [Export] private VerletRopeSimulated _rope = null!;
+  [Export] private float _maxHookRange = 30f;
+  [Export] private float _ropeReelInSpeed = 30f;
+  [Export] private float _ropeReelOutSpeed = 10f;
+  [Export] private float _ropePullForce = 40f;
+  [Export] private float _ropeTensionStiffness = 18f;
+  private float _maxRopeLength;
 
   [Export] internal HealPlayer HealPlayer = null!;
 
@@ -101,7 +108,7 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     _collision = GetNode<CollisionShape3D>("CollisionShape3D");
     _initCollisionY = _collision.Position.Y;
     _initCollisionHeight = ((CapsuleShape3D)_collision.Shape).Height;
-    _hookCast.Enabled = false;
+    _rope.Visible = false;
   }
   
   public override void _PhysicsProcess(double delta)
@@ -199,8 +206,13 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       HandleSlide((float)delta);
     else
       HandleMovement((float)delta);
+
     if (_swinging)
+    {
       HandleSwing((float)delta);
+      _rope.RopeLength = _hookTarget.GlobalPosition.DistanceTo(_rope.GlobalPosition) - 3f;
+      // _hookTarget.GlobalPosition = _rope.GetParticlePosition(-1);
+    }
 
     MoveAndSlide();
 
@@ -292,15 +304,64 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     if (Input.IsActionJustPressed("HookAim"))
       HandsBusyWithHook = !HandsBusyWithHook;
 
-    if (!HandsBusyWithHook)
+    Vector3 anchor = _hookTarget.GlobalPosition;
+    Vector3 toAnchor = anchor - TorsoMarker.GlobalPosition;
+    float currentDist = toAnchor.Length();
+    if (currentDist < .001f)
       return;
-    
-    if (Input.IsActionPressed("RopeIn") && !Input.IsActionPressed("RopeOut"))
-      Velocity += (_hookPos - TorsoMarker.GlobalPosition).Normalized() * 40f * deltaF;
-    if (Input.IsActionPressed("RopeOut") && !Input.IsActionPressed("RopeIn"))
-      Velocity -= (_hookPos - TorsoMarker.GlobalPosition).Normalized() * 40f * deltaF;
-    if (Input.IsActionPressed("RopeOut") && Input.IsActionPressed("RopeIn"))
-      Velocity -= Velocity.Project(_hookPos - TorsoMarker.GlobalPosition);
+
+    Vector3 ropeDir = toAnchor / currentDist;
+    float radialSpeed = Velocity.Dot(ropeDir);
+
+    if (HandsBusyWithHook)
+    {
+      if (Input.IsActionPressed("RopeIn") && !Input.IsActionPressed("RopeOut"))
+      {
+        if (radialSpeed < _ropeReelInSpeed)
+        {
+          float nextRadial = Mathf.Min(radialSpeed + _ropePullForce, _ropeReelInSpeed);
+          Velocity += ropeDir * (nextRadial - radialSpeed) * deltaF;
+        }
+        _maxRopeLength = Mathf.Min(_maxRopeLength, currentDist);
+      }
+      else if (Input.IsActionPressed("RopeOut") && !Input.IsActionPressed("RopeIn"))
+      {
+        _maxRopeLength = Mathf.Min(_maxRopeLength + _ropeReelOutSpeed * deltaF, _maxHookRange);
+      }
+      else if (Input.IsActionPressed("RopeOut") && Input.IsActionPressed("RopeIn"))
+      {
+        Velocity -= ropeDir * radialSpeed;
+      }
+    }
+
+    // New Prototype
+    // if (HandsBusyWithHook)
+    // {
+    //   if (Input.IsActionPressed("RopeIn") && !Input.IsActionPressed("RopeOut"))
+    //   {
+    //     _rope.RopeLength = Mathf.Max(_rope.RopeLength - _ropeReelInSpeed * deltaF, 1f);
+    //     if (_rope.RopeLength < _hookTarget.GlobalPosition.DistanceTo(_rope.GlobalPosition))
+    //       Velocity += (_hookTarget.GlobalPosition - _rope.GlobalPosition).Normalized() * 10f * deltaF;
+    //   }
+    //   else if (Input.IsActionPressed("RopeOut") && !Input.IsActionPressed("RopeIn"))
+    //   {
+    //     _rope.RopeLength = Mathf.Min(_rope.RopeLength + _ropeReelOutSpeed * deltaF, _maxHookRange);
+    //   }
+    //   else if (Input.IsActionPressed("RopeOut") && Input.IsActionPressed("RopeIn"))
+    //   {
+    //     Velocity -= ropeDir * radialSpeed;
+    //   }
+    // }
+
+    float stretch = currentDist - _maxRopeLength;
+    if (stretch > 0f)
+    {
+      float outwardSpeed = Velocity.Dot(-ropeDir);
+      if (outwardSpeed > 0f)
+        Velocity += ropeDir * outwardSpeed;
+
+      Velocity += ropeDir * (stretch * _ropeTensionStiffness * deltaF);
+    }
   }
 
   private void HandleSlide(float deltaF)
@@ -354,7 +415,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       CurrentState = PetraState.Crouching;
   }
 
-
   private void HandleCrouchTransitions()
   {
     if (Input.IsActionPressed("Run") && Velocity != Vector3.Zero && IsOnFloor() && Stamina > 0f)
@@ -362,7 +422,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     else if (Input.IsActionJustPressed("Crouch"))
       CurrentState = PetraState.Idle;
   }
-
 
   private void HandleRunningTransitions()
   {
@@ -387,28 +446,49 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
 
   private void TryHook()
   {
-    _hookCast.Enabled = true;
-    _hookCast.TargetPosition = Vector3.Forward * 80f;
-    _hookCast.ForceShapecastUpdate();
-    _hookCast.ForceUpdateTransform();
+    PhysicsDirectSpaceState3D spaceState = GetWorld3D().DirectSpaceState;
+    Vector3 origin = _camera.GlobalPosition;
+    Vector3 end = origin - _camera.GlobalTransform.Basis.Z * _maxHookRange;
 
-    if (_hookCast.IsColliding())
-    {
-      _hookPos = _hookCast.GetCollisionPoint(0);
-      _rope.Activate(_hookPos);
-      _swinging = true;
-      HandsBusyWithHook = true;
-      _justTransitionedToHook = true;
-    }
+    PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(origin, end);
+    query.Exclude = [GetRid()];
 
-    _hookCast.Enabled = false;
+    Dictionary result = spaceState.IntersectRay(query);
+    if (result.Count == 0)
+      return;
+
+    if (result["collider"].AsGodotObject() is not Node3D hitCollider)
+      return;
+
+    Vector3 hitPos = result["position"].AsVector3();
+    Vector3 hitNormal = result["normal"].AsVector3();
+
+    _hookTarget.Reparent(hitCollider, keepGlobalTransform: false);
+    _hookTarget.GlobalPosition = hitPos + hitNormal * .05f;
+
+    _maxRopeLength = TorsoMarker.GlobalPosition.DistanceTo(_hookTarget.GlobalPosition);
+    _rope.RopeLength = _rope.GlobalPosition.DistanceTo(_hookTarget.GlobalPosition) - 1f;
+    _rope.ResetRopeButton.Call();
+    _rope.Visible = true;
+
+    _swinging = true;
+    HandsBusyWithHook = true;
+    _justTransitionedToHook = true;
   }
 
   private void ExitHook()
   {
     _swinging = false;
-    _rope.Deactivate();
     HandsBusyWithHook = false;
+    _rope.Visible = false;
+
+    if (IsInstanceValid(_hookTarget))
+    {
+      if (_hookTarget.GetParent() != this)
+        _hookTarget.Reparent(this, keepGlobalTransform: false);
+
+      _hookTarget.Position = Vector3.Zero;
+    }
   }
 
   private void InitSlide()
@@ -434,6 +514,9 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       _timeHealing = -_healStartTime;
     }
   }
+
+  public int GetHealth()
+    => Health;
 
   private void SetHealth(int health)
   {    
@@ -462,6 +545,7 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     }
     HealthChanged?.Invoke(Health);
   }
+
   private void SetStamina(float stamina)
   {
     Stamina = stamina;
@@ -470,6 +554,9 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
 
   private void Die()
   {
+    if (_swinging)
+      ExitHook();
+
     Died?.Invoke();
 
     _deathRaycast.ForceRaycastUpdate();

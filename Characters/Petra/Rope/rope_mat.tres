@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cqwt36ovjtxm5"]
+
+[ext_resource type="Texture2D" uid="uid://c6fa0y31gjrs4" path="res://Characters/Petra/Rope/Rope001_1K-JPG_Color.jpg" id="1_2th5x"]
+[ext_resource type="Texture2D" uid="uid://v4u32ilbbxtc" path="res://Characters/Petra/Rope/Rope001_1K-JPG_Metalness.jpg" id="2_gs7pv"]
+[ext_resource type="Texture2D" uid="uid://bfhhc4qvqea81" path="res://Characters/Petra/Rope/Rope001_1K-JPG_NormalDX.jpg" id="3_0w5al"]
+[ext_resource type="Texture2D" uid="uid://bfw7jl2ruh1m8" path="res://Characters/Petra/Rope/Rope001_1K-JPG_Roughness.jpg" id="4_pvj2s"]
+
+[resource]
+albedo_texture = ExtResource("1_2th5x")
+metallic = 1.0
+metallic_texture = ExtResource("2_gs7pv")
+roughness_texture = ExtResource("4_pvj2s")
+normal_enabled = true
+normal_texture = ExtResource("3_0w5al")

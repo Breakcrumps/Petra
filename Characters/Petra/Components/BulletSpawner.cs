@@ -1,4 +1,6 @@
+using System;
 using Godot;
+using Godot.Collections;
 using Petra.Objects.Guns.Bullet;
 
 namespace Petra.Characters.Petra.Components;
@@ -10,7 +12,15 @@ internal sealed partial class BulletSpawner : Node3D
 
   internal int Damage = 100;
   internal float BulletSpeed = 400f;
-  internal PhysicsBody3D? Shooter;
+  [Export] internal Array<Hurtbox> ExcludeNodes = [];
+
+  private Array<Rid> _excludeRids = [];
+
+  internal void GenerateExcludeRids()
+  {
+    foreach (Hurtbox hurtbox in ExcludeNodes)
+      _excludeRids.Add(hurtbox.GetRid());
+  }
 
   internal void Fire()
   {
@@ -21,11 +31,8 @@ internal sealed partial class BulletSpawner : Node3D
     bullet.Speed = BulletSpeed;
     bullet.Damage = Damage;
 
-    if (Shooter is null)
-      return;
-
     Vector3 backTarget = GlobalPosition + 1.5f * bullet.GlobalBasis.Z;
-    bullet.CheckCollisions(backTarget, GlobalPosition, excludedBody: Shooter, hitBackFaces: true);
+    bullet.CheckCollisions(backTarget, GlobalPosition, exclude: _excludeRids, hitBackFaces: true);
   }
 
   internal void Fire(Vector3 target, int shotsInARow)
@@ -34,20 +41,17 @@ internal sealed partial class BulletSpawner : Node3D
     GetTree().CurrentScene.AddChild(bullet);
     bullet.GlobalPosition = GlobalPosition;
     bullet.GlobalTransform = bullet.GlobalTransform.LookingAt(target);
-    float len = RandomExp(0f, Mathf.Pi / (24f * (shotsInARow + 1)));
+    float len = (float)GD.Randfn(0.0, Math.PI / (24.0 * (shotsInARow + 1)));
     float angle = GD.Randf() * Mathf.Tau;
     bullet.Rotate(Vector3.Right, Mathf.Sin(angle) * len);
     bullet.Rotate(Vector3.Up, Mathf.Cos(angle) * len);
     bullet.Speed = BulletSpeed;
     bullet.Damage = Damage;
 
-    if (Shooter is null)
-      return;
-
     Vector3 backTarget = GlobalPosition + 1.5f * bullet.GlobalBasis.Z;
-    bullet.CheckCollisions(backTarget, GlobalPosition, excludedBody: Shooter, hitBackFaces: true);
+    bullet.CheckCollisions(backTarget, GlobalPosition, exclude: _excludeRids, hitBackFaces: true);
 
-    static float RandomExp(float mean, float divergeance)
-      => mean - divergeance * Mathf.Log(1f - GD.Randf());
+    // static float RandomExp(float mean, float divergeance)
+    //   => mean - divergeance * Mathf.Log(1f - GD.Randf());
   }
 }

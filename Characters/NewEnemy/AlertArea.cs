@@ -5,27 +5,25 @@ namespace Petra.Characters.NewEnemy;
 
 internal sealed partial class AlertArea : Area3D
 {
-  private readonly List<NewEnemy> _nearbyComrades = [];
-  
-  public override void _Ready()
-  {
-    BodyEntered += node =>
+    private readonly List<NewEnemy> _nearbyComrades = [];
+    
+    public override void _Ready()
     {
-      if (node is NewEnemy newEnemy)
-        _nearbyComrades.Add(newEnemy);
-    };
-    BodyExited += node =>
-    {
-      if (node is NewEnemy newEnemy)
-        _nearbyComrades.Remove(newEnemy);
-    };
-  }
-
-  internal void Alert()
-  {
-    foreach (NewEnemy newEnemy in _nearbyComrades)
-    {
-      newEnemy.Alert();
+        BodyEntered += node =>
+        {
+            if (node is NewEnemy newEnemy)
+                _nearbyComrades.Add(newEnemy);
+        };
+        BodyExited += node =>
+        {
+            if (node is NewEnemy newEnemy)
+                _nearbyComrades.Remove(newEnemy);
+        };
     }
-  }
+
+    internal void Alert()
+    {
+        foreach (NewEnemy newEnemy in _nearbyComrades)
+            newEnemy.Alert();
+    }
 }

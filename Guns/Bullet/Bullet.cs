@@ -1,6 +1,7 @@
 using Godot;
 using Godot.Collections;
 using Petra.Characters;
+using Petra.Characters.NewEnemy;
 using Petra.Types;
 using Petra.Utils.BulletReactors;
 
@@ -26,7 +27,7 @@ internal sealed partial class Bullet : Node3D
   public override void _PhysicsProcess(double delta)
   {
     Vector3 nextPos = GlobalPosition - Basis.Z * Speed * (float)delta;
-    CheckCollisions(GlobalPosition, nextPos);
+    CheckCollisions(GlobalPosition, nextPos, []);
     GlobalPosition = nextPos;
 
     if (_secsLived != 0f)
@@ -38,20 +39,17 @@ internal sealed partial class Bullet : Node3D
       QueueFree();
   }
 
-  internal void CheckCollisions(Vector3 from, Vector3 to, PhysicsBody3D? excludedBody = null, bool hitBackFaces = false)
+  internal void CheckCollisions(Vector3 from, Vector3 to, Array<Rid> exclude, bool hitBackFaces = false)
   {
     PhysicsDirectSpaceState3D spaceState = GetWorld3D().DirectSpaceState;
-    Array<Rid> exclude = [];
-
-    if (excludedBody is not null)
-      exclude.Add(excludedBody.GetRid());
 
     while (Damage > 0)
     {
       PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(from, to);
       query.Exclude = exclude;
       query.HitBackFaces = hitBackFaces;
-      query.CollisionMask = uint.MaxValue;
+      query.CollisionMask = ~3u;
+      query.CollideWithAreas = true;
       Dictionary result = spaceState.IntersectRay(query);
 
       if (result.Count == 0)
@@ -60,17 +58,18 @@ internal sealed partial class Bullet : Node3D
       Vector3 hitPos = result["position"].AsVector3();
       Vector3 normal = result["normal"].AsVector3();
       Node collider = (Node)(GodotObject)result["collider"];
+      GD.Print(collider);
       Rid hitRid = result["rid"].AsRid();
 
       Vector3 impulse = -Speed * _mass * GlobalBasis.Z;
 
       if (collider is IBreakable breakable)
         _ = breakable.GetBreaker().Break(hitPos, impulse);
-      else if (collider is not CharacterBody3D)
+      else if (collider is not (CharacterBody3D or Area3D))
         SpawnDecal(hitPos, _decalScene, normal, collider);
 
-      if (collider is IDamageable damageable)
-        damageable.TakeDamage(new Attack(Attack.AttackType.Bullet, Damage, impulse, hitPos));
+      if (collider is Hurtbox hurtbox)
+        hurtbox.TakeDamage(new Attack(Attack.AttackType.Bullet, Damage, impulse, hitPos));
 
       if (collider is RigidBody3D rigidBody)
       {

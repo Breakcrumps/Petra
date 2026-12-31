@@ -12,7 +12,7 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
   private LookAtMode _lookAtMode;
   
   [Export] private int _maxHealth = 100;
-  private int _health;
+  internal int Health;
   [Export] private float _reactionTime = .2f;
   
   [Export] private CollisionShape3D _collision = null!;
@@ -39,13 +39,18 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
     _neckLA.Active = true;
     _neckLA.Influence = 0f;
     _gun.ReactionTime = _reactionTime;
-    _health = _maxHealth;
+    Health = _maxHealth;
 
     GlobalInstances.Petra.Died += StopBattle;
+
+    _timeToLive = GD.Randf() * 3f + 5f;
   }
 
   public override void _ExitTree()
     => GlobalInstances.Petra.Died -= StopBattle;
+
+  private float _timeAlive;
+  private float _timeToLive;
 
   public override void _PhysicsProcess(double delta)
   {
@@ -68,7 +73,12 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
 
   private void Aim(float deltaF)
   {
-    _torsoTarget.GlobalPosition = GlobalInstances.Petra.HeadPoint.GlobalPosition;
+    Vector3 targetTorso;
+    if (GlobalPosition.DistanceSquaredTo(GlobalInstances.Petra.GlobalPosition) < 1f)
+      targetTorso = GlobalInstances.Petra.TorsoMarker.GlobalPosition;
+    else
+      targetTorso = GlobalInstances.Petra.HeadPoint.GlobalPosition;
+    _torsoTarget.GlobalPosition = _torsoTarget.GlobalPosition.Lerp(targetTorso, 10f * deltaF);
     _neckTarget.GlobalPosition = GlobalInstances.Petra.HeadPoint.GlobalPosition;
     _shootTimer = Mathf.Max(_shootTimer - deltaF, 0f);
 
@@ -123,11 +133,11 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
   {
     if (_dead)
       return;
-    _health -= attack.Damage;
-    if (_health <= 0f)
+    Health -= attack.Damage;
+    _alertArea.Alert();
+    if (Health <= 0f)
     {
       Die(attack);
-      _dead = true;
       return;
     }
     _flinchMod.TriggerFlinch(attack);
@@ -149,7 +159,6 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
     _gun.AnimPlayer.Play("Cock");
     _lookAtMode = LookAtMode.Aim;
     _torsoLA.Active = true;
-    _alertArea.Alert();
   }
 
   private void StopBattle()
@@ -161,7 +170,11 @@ internal sealed partial class NewEnemy : CharacterBody3D, IDamageable
 
   private void Die(Attack attack)
   {
+    _dead = true;
     _collision.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
     _ragdoll.StartRagdoll(attack);
   }
+
+  public int GetHealth()
+    => Health;
 }

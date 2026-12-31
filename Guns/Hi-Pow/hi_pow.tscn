@@ -12,9 +12,9 @@
 [ext_resource type="AudioStream" uid="uid://btmiiyc33muig" path="res://Guns/shot_sound.mp3" id="10_skvaq"]
 [ext_resource type="Script" uid="uid://bu7m5ctb68vw2" path="res://Guns/GunshotPlayer.cs" id="11_sdeuw"]
 
-[node name="Hi-Pow" unique_id=1715231856 node_paths=PackedStringArray("_bulletSpawner", "_holdPos", "_muzzleFlash", "_shotSoundPlayer", "_shellEjectPivot", "AnimPlayer") instance=ExtResource("1_uqkn2")]
+[node name="Hi-Pow" unique_id=1715231856 node_paths=PackedStringArray("BulletSpawner", "_holdPos", "_muzzleFlash", "_shotSoundPlayer", "_shellEjectPivot", "AnimPlayer") instance=ExtResource("1_uqkn2")]
 script = ExtResource("2_c6mgk")
-_bulletSpawner = NodePath("BulletSpawner")
+BulletSpawner = NodePath("BulletSpawner")
 _holdPos = NodePath("HoldPos")
 _smokeScene = ExtResource("3_w2l2d")
 _sparksScene = ExtResource("4_skvaq")

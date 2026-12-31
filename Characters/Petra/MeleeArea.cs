@@ -1,5 +1,6 @@
 using Godot;
 using Petra.Characters;
+using Petra.Characters.NewEnemy;
 using Petra.Types;
 using Petra.Utils.BulletReactors;
 
@@ -7,24 +8,40 @@ internal sealed partial class MeleeArea : Area3D
 {
     [Export] private int _meleeDamage = 70;
 
-    private CollisionShape3D _collisionShape = null!;
+    internal bool HitThisAnim;
+
+    internal CollisionShape3D CollisionShape = null!;
+
+    public override void _EnterTree()
+    {
+        BodyEntered += Hit;
+        AreaEntered += Hit;
+    }
     
     public override void _Ready()
-    {
-        _collisionShape = GetChild<CollisionShape3D>(0);
+        => CollisionShape = GetChild<CollisionShape3D>(0);
 
-        BodyEntered += node =>
-        {
-            if (node is IDamageable damageable)
-                damageable.TakeDamage(new Attack(
-                    Attack.AttackType.Area,
-                    _meleeDamage,
-                    (damageable.GlobalPosition - GlobalPosition).Normalized() * 10f,
-                    damageable.GlobalPosition
-                )
-            );
-            if (node is IBreakable breakable)
-                _ = breakable.GetBreaker().Break(_collisionShape.GlobalPosition, -_collisionShape.GlobalBasis.Z);
-        };
+    public override void _ExitTree()
+    {
+        BodyEntered -= Hit;
+        AreaEntered -= Hit;
+    }
+
+
+    private void Hit(Node node)
+    {
+        if (HitThisAnim)
+            return;
+        HitThisAnim = node is Hurtbox or IBreakable;
+        if (node is Hurtbox hurtbox)
+            hurtbox.TakeDamage(new Attack(
+                Attack.AttackType.Area,
+                _meleeDamage,
+                (hurtbox.GlobalPosition - GlobalPosition).Normalized() * 10f,
+                hurtbox.GlobalPosition
+            )
+        );
+        if (node is IBreakable breakable)
+            _ = breakable.GetBreaker().Break(CollisionShape.GlobalPosition, -CollisionShape.GlobalBasis.Z);
     }
 }

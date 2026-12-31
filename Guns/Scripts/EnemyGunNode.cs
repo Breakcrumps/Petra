@@ -8,7 +8,7 @@ namespace Petra.Guns.Scripts;
 [GlobalClass]
 internal sealed partial class EnemyGunNode : GunNode
 {
-  [Export] private BulletSpawner _bulletSpawner = null!;
+  [Export] internal BulletSpawner BulletSpawner = null!;
   [Export] private Marker3D _handMarker = null!;
   [Export] private Marker3D _defaultMarker = null!;
   [Export] private Marker3D _holdPos = null!;
@@ -40,8 +40,8 @@ internal sealed partial class EnemyGunNode : GunNode
 
   public override void _Ready()
   {
-    _bulletSpawner.BulletSpeed = GunData.BulletSpeed;
-    _bulletSpawner.Damage = GunData.Damage;
+    BulletSpawner.BulletSpeed = GunData.BulletSpeed;
+    BulletSpawner.Damage = GunData.Damage;
     _smoke = _smokeScene.Instantiate<GpuParticles3D>();
     AddChild(_smoke);
     _sparks = _sparksScene.Instantiate<DelayedParticles>();
@@ -54,7 +54,7 @@ internal sealed partial class EnemyGunNode : GunNode
       Texture = _muzzleFlashImage,
       Scale = new Vector3(.25f, .25f, .25f)
     };
-    _bulletSpawner.AddChild(_muzzleFlashSprite);
+    BulletSpawner.AddChild(_muzzleFlashSprite);
     _muzzleFlash.LightColor = GunData.MuzzleFlashColor;
     _muzzleFlash.LightEnergy = 0f;
     CartridgesChambered = GunData.CartridgesChambered;
@@ -65,12 +65,12 @@ internal sealed partial class EnemyGunNode : GunNode
   {
     ShootPredict();
     _shotsInARow++;
-    _smoke.GlobalPosition = _bulletSpawner.GlobalPosition;
-    _smoke.Transform = _smoke.Transform.LookingAt(_smoke.GlobalPosition - _bulletSpawner.GlobalBasis.Z);
+    _smoke.GlobalPosition = BulletSpawner.GlobalPosition;
+    _smoke.Transform = _smoke.Transform.LookingAt(_smoke.GlobalPosition - BulletSpawner.GlobalBasis.Z);
     _smoke.Restart();
     _smoke.AmountRatio = GD.Randf();
     _smoke.Emitting = true;
-    _sparks.Transform = _sparks.Transform.LookingAt(_sparks.GlobalPosition - _bulletSpawner.GlobalBasis.Z);
+    _sparks.Transform = _sparks.Transform.LookingAt(_sparks.GlobalPosition - BulletSpawner.GlobalBasis.Z);
     _sparks.Restart();
     _sparks.AmountRatio = GD.Randf();
     _sparks.Emitting = true;
@@ -117,11 +117,11 @@ internal sealed partial class EnemyGunNode : GunNode
       // Temporary large buffer to notice wide wiggles.
       int olderIdx = Mathf.Clamp(reactIdx - 60, 0, len - 1);
 
-      Vector3 origin = _bulletSpawner.GlobalPosition;
+      Vector3 origin = BulletSpawner.GlobalPosition;
       Vector3 reactPos = history[reactIdx];
       Vector3 olderPos = history[olderIdx];
 
-      float tFlight = (reactPos - origin).Length() / _bulletSpawner.BulletSpeed;
+      float tFlight = (reactPos - origin).Length() / BulletSpawner.BulletSpeed;
       float leadTime = ReactionTime + tFlight;
 
       // --- -1. Wiggle protection ---
@@ -167,7 +167,7 @@ internal sealed partial class EnemyGunNode : GunNode
         Vector3 recentMove = reactPos - history[reactIdx - 1];
         Vector3 nonRecentMove = history[reactIdx - 1] - history[reactIdx - 2];
         float variability = recentMove.LengthSquared() - nonRecentMove.LengthSquared();
-        _bulletSpawner.Fire(center.Lerp(variability >= .5f ? reactPos : history[^1], variability >= .5f ? .5f : .7f), _shotsInARow);
+        BulletSpawner.Fire(center.Lerp(variability >= .5f ? reactPos : history[^1], variability >= .5f ? .5f : .7f), _shotsInARow);
         return;
       }
 
@@ -218,7 +218,7 @@ internal sealed partial class EnemyGunNode : GunNode
       float blendedConfidence = Mathf.Lerp(_polarConfidence, _linearConfidence, linearWeight);
       float aimStrength = Mathf.Max(blendedConfidence, 0.65f);
 
-      _bulletSpawner.Fire(reactPos.Lerp(blendedPred, aimStrength), _shotsInARow);
+      BulletSpawner.Fire(reactPos.Lerp(blendedPred, aimStrength), _shotsInARow);
     }
   }
 
