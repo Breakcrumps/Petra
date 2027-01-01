@@ -5,6 +5,7 @@ using Petra.Characters.Petra.Components;
 using Petra.Objects.Guns.Scripts;
 using Petra.Static;
 using Petra.Types;
+using VerletRope4.Data;
 using VerletRope4.Physics;
 
 namespace Petra.Characters.Petra;
@@ -35,8 +36,10 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
   [Export] private Marker3D _crouchingTorsoMarker = null!;
   [Export] internal Marker3D HeadPoint = null!;
 
-  [Export] private Marker3D _hookTarget = null!;
   [Export] private VerletRopeSimulated _rope = null!;
+  [Export] private Marker3D _hookTarget = null!;
+  [Export] private Sprite3D _hookTargetSprite = null!;
+  [Export] private Marker3D _hookEnd = null!;
   [Export] private float _maxHookRange = 30f;
   [Export] private float _ropeReelInSpeed = 30f;
   [Export] private float _ropeReelOutSpeed = 10f;
@@ -109,6 +112,9 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     _initCollisionY = _collision.Position.Y;
     _initCollisionHeight = ((CapsuleShape3D)_collision.Shape).Height;
     _rope.Visible = false;
+    _rope.ApplyGravity = false;
+    _hookEnd.Position = _rope.Position with { Y = _rope.Position.Y + .1f };
+    _hookTargetSprite.Visible = false;
   }
   
   public override void _PhysicsProcess(double delta)
@@ -189,12 +195,31 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     
     UpdateState();
 
-    if (Input.IsActionJustPressed("Hook"))
+    if (Input.IsActionPressed("Hook") && !_swinging)
+      UpdateRopeTargetPos();
+
+    if (Input.IsActionJustReleased("Hook"))
     {
-      if (_swinging)
-        ExitHook();
+      _hookTargetSprite.Visible = false;
+      if (!_swinging)
+      {
+        _hookEnd.Position = _rope.Position;
+        _hookEnd.Reparent(GetTree().Root, keepGlobalTransform: true);
+        _maxRopeLength = TorsoMarker.GlobalPosition.DistanceTo(_hookTarget.GlobalPosition);
+        _rope.RopeLength = 0f;
+        _rope.ResetRopeButton.Call();
+        _rope.Visible = true;
+
+        _swinging = true;
+        HandsBusyWithHook = true;
+        _justTransitionedToHook = true;
+      }
       else
-        TryHook();
+      {
+        if (_hookEnd.GetParent() != this)
+          _hookEnd.Reparent(this);
+        ExitHook();
+      }
     }
 
     if (CurrentState is PetraState.Crouching)
@@ -209,8 +234,11 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
 
     if (_swinging)
     {
+      _hookTargetSprite.Visible = false;
+      _hookEnd.GlobalPosition = _hookEnd.GlobalPosition.Lerp(_hookTarget.GlobalPosition, 10f * (float)delta);
+      _rope.ApplyGravity = (_hookEnd.GlobalPosition - _hookTarget.GlobalPosition).LengthSquared() < .01f;
       HandleSwing((float)delta);
-      _rope.RopeLength = _hookTarget.GlobalPosition.DistanceTo(_rope.GlobalPosition) - 3f;
+      _rope.RopeLength = _hookEnd.GlobalPosition.DistanceTo(_rope.GlobalPosition) - 3f;
       // _hookTarget.GlobalPosition = _rope.GetParticlePosition(-1);
     }
 
@@ -295,7 +323,7 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
 
   private void HandleSwing(float deltaF)
   {
-    if (!_justTransitionedToHook && Input.IsActionJustPressed("Hook"))
+    if (!_justTransitionedToHook && Input.IsActionJustReleased("Hook"))
     {
       ExitHook();
       return;
@@ -333,25 +361,6 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
         Velocity -= ropeDir * radialSpeed;
       }
     }
-
-    // New Prototype
-    // if (HandsBusyWithHook)
-    // {
-    //   if (Input.IsActionPressed("RopeIn") && !Input.IsActionPressed("RopeOut"))
-    //   {
-    //     _rope.RopeLength = Mathf.Max(_rope.RopeLength - _ropeReelInSpeed * deltaF, 1f);
-    //     if (_rope.RopeLength < _hookTarget.GlobalPosition.DistanceTo(_rope.GlobalPosition))
-    //       Velocity += (_hookTarget.GlobalPosition - _rope.GlobalPosition).Normalized() * 10f * deltaF;
-    //   }
-    //   else if (Input.IsActionPressed("RopeOut") && !Input.IsActionPressed("RopeIn"))
-    //   {
-    //     _rope.RopeLength = Mathf.Min(_rope.RopeLength + _ropeReelOutSpeed * deltaF, _maxHookRange);
-    //   }
-    //   else if (Input.IsActionPressed("RopeOut") && Input.IsActionPressed("RopeIn"))
-    //   {
-    //     Velocity -= ropeDir * radialSpeed;
-    //   }
-    // }
 
     float stretch = currentDist - _maxRopeLength;
     if (stretch > 0f)
@@ -444,7 +453,7 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
       CurrentState = PetraState.Idle;
   }
 
-  private void TryHook()
+  private void UpdateRopeTargetPos()
   {
     PhysicsDirectSpaceState3D spaceState = GetWorld3D().DirectSpaceState;
     Vector3 origin = _camera.GlobalPosition;
@@ -454,26 +463,17 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     query.Exclude = [GetRid()];
 
     Dictionary result = spaceState.IntersectRay(query);
-    if (result.Count == 0)
+    if (result.Count == 0 || result["collider"].AsGodotObject() is not Node3D hitCollider)
+    {
+      _hookTargetSprite.Visible = false;
       return;
-
-    if (result["collider"].AsGodotObject() is not Node3D hitCollider)
-      return;
+    }
 
     Vector3 hitPos = result["position"].AsVector3();
-    Vector3 hitNormal = result["normal"].AsVector3();
 
     _hookTarget.Reparent(hitCollider, keepGlobalTransform: false);
-    _hookTarget.GlobalPosition = hitPos + hitNormal * .05f;
-
-    _maxRopeLength = TorsoMarker.GlobalPosition.DistanceTo(_hookTarget.GlobalPosition);
-    _rope.RopeLength = _rope.GlobalPosition.DistanceTo(_hookTarget.GlobalPosition) - 1f;
-    _rope.ResetRopeButton.Call();
-    _rope.Visible = true;
-
-    _swinging = true;
-    HandsBusyWithHook = true;
-    _justTransitionedToHook = true;
+    _hookTarget.GlobalPosition = hitPos;
+    _hookTargetSprite.Visible = true;
   }
 
   private void ExitHook()
@@ -481,14 +481,12 @@ internal sealed partial class PetraChar : CharacterBody3D, IDamageable
     _swinging = false;
     HandsBusyWithHook = false;
     _rope.Visible = false;
+    _hookTargetSprite.Visible = false;
 
-    if (IsInstanceValid(_hookTarget))
-    {
-      if (_hookTarget.GetParent() != this)
-        _hookTarget.Reparent(this, keepGlobalTransform: false);
+    if (_hookTarget.GetParent() != this)
+      _hookTarget.Reparent(this, keepGlobalTransform: false);
 
-      _hookTarget.Position = Vector3.Zero;
-    }
+    _hookTarget.Position = Vector3.Zero;
   }
 
   private void InitSlide()

@@ -6,6 +6,7 @@
 - [ ] NPCs lose balance when melee-d.
 - [ ] UI: make health look like a heart, and stamina like lungs
 - [ ] GunHoldSupport phys bone.
+- [ ] Small climbs.
 # Rejected
 - [-] Proper yaw calculation for shooting NPC. (Too hard - just rotated the bullet to hit the player)
 - [-] Parkour.
